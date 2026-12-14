@@ -1,0 +1,35 @@
+# 构建产物
+build/
+app/build/
+out/
+*.apk
+!dist/*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Gradle / IDE
+.gradle/
+.kotlin/
+.idea/
+*.iml
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# 密钥 / 证书，绝对不要提交
+*.jks
+*.keystore
+*.p12
+*.pk8
+adbkey
+adbkey.pub
+adbcert.der
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+*.log
+*.hprof

@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="WxAI 的本地专属人格测试原型，用多样的聊天场景帮你找准回复风格。">
+  <title>创建专属人格 · WxAI 人格实验室</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body class="android-wizard">
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><span class="mark" aria-hidden="true">W</span><span>WxAI <span class="brand-sub">人格实验室</span></span></div>
+      <div class="top-actions">
+        <span class="local-badge">Android 人格创建器</span>
+        <button type="button" class="quiet" id="open-settings">接口设置</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <nav aria-label="创建进度" class="steps">
+      <ol>
+        <li data-step="setup" aria-current="step"><span>1</span>设定身份</li>
+        <li data-step="quiz"><span>2</span>选择回复</li>
+        <li data-step="result"><span>3</span>人格卡</li>
+      </ol>
+    </nav>
+
+    <section id="setup-screen" aria-labelledby="setup-title">
+      <div class="hero">
+        <h1 id="setup-title" tabindex="-1">创建专属人格</h1>
+        <p>先设定角色，再替角色挑选回复。每道题中，对方发来消息，角色负责回答。</p>
+      </div>
+      <div class="columns">
+        <form class="panel" id="setup-form">
+          <h2>你想创建怎样的人？</h2>
+          <label for="identity">人格身份 <span class="required">必填</span></label>
+          <input id="identity" maxlength="120" placeholder="比如：认识多年的游戏搭子" required>
+          <label for="relation">角色与对方的关系 <span class="muted inline-hint">选填</span></label>
+          <input id="relation" maxlength="100" placeholder="比如：平时会互损，但认真有事时会互相帮忙">
+          <label for="relation-seed">角色与对方一开始有多熟？</label>
+          <select id="relation-seed">
+            <option value="new">刚认识</option>
+            <option value="familiar">认识一阵，正在熟络</option>
+            <option value="close">已经很熟</option>
+          </select>
+          <div class="divider"></div>
+          <h3>设定角色风格 <span class="muted inline-hint">都可以跳过</span></h3>
+          <div id="traits"></div>
+          <div class="actions">
+            <button class="primary" type="submit" id="start-ai">用 AI 出题</button>
+            <button class="quiet" type="button" id="import-profile">导入人格卡</button>
+            <button class="quiet" type="button" id="active-profile" hidden>继续校准已应用人格</button>
+          </div>
+          <p role="status" class="notice" id="setup-notice" hidden></p>
+        </form>
+        <aside class="panel side">
+          <h2>会遇到哪些场景？</h2>
+          <p>12 道核心题，每题比较 4 种不同的回应方式。答完可选做 2 道换情境的追问。</p>
+          <ul class="topics" id="topics"></ul>
+          <div class="divider"></div>
+          <h3>身份影响语气，不锁定话题</h3>
+          <p>每题从不同的生活情境出发，不因为设定的是同事或同学，就都聊上班或上学。</p>
+          <p class="small">答题需要设置 AI 接口。选择回复后自动进入下一题，可以点「上一题」重选。</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="quiz-screen" aria-labelledby="question-title" hidden>
+      <div class="columns quiz-grid">
+        <div class="panel quiz-panel">
+          <div class="progress-label"><strong id="progress-text"></strong><span class="pill" id="topic"></span></div>
+          <progress id="quiz-progress" max="12" value="1" aria-label="答题进度"></progress>
+          <h1 id="question-title" tabindex="-1">替角色选一句回复</h1>
+          <p id="scene"></p>
+          <blockquote class="incoming"><span>对方发来</span><p id="incoming"></p></blockquote>
+          <fieldset class="options"><legend class="reply-role">角色回复（选一句）</legend><div id="choices"></div></fieldset>
+          <div class="choice-tools">
+            <button type="button" class="secondary" id="reroll">重新生成选项</button>
+            <div class="group-switch" id="option-groups" hidden>
+              <button type="button" class="quiet" id="previous-group">上一组</button>
+              <span class="small muted" id="option-group-count" aria-live="polite"></span>
+              <button type="button" class="quiet" id="next-group">下一组</button>
+            </div>
+          </div>
+          <p class="notice" id="reroll-notice" role="status" hidden></p>
+          <div class="subchoices">
+            <button type="button" class="quiet" id="toggle-custom" aria-expanded="false" aria-controls="custom-area">都不像，自填回复</button>
+            <button type="button" class="quiet" id="skip">这题先跳过</button>
+          </div>
+          <div id="custom-area" class="custom" hidden>
+            <label for="custom-answer">角色的回复</label>
+            <textarea id="custom-answer" rows="2" maxlength="180" placeholder="写下角色会发给对方的话"></textarea>
+          </div>
+          <p class="notice error" role="status" id="quiz-notice" hidden></p>
+          <div class="actions between">
+            <button type="button" class="secondary" id="previous">上一题</button>
+            <button type="button" class="primary" id="next" hidden>保存自填并继续</button>
+          </div>
+        </div>
+        <aside class="panel side">
+          <h2 id="quiz-persona"></h2>
+          <p id="quiz-mode"></p>
+          <div class="divider"></div>
+          <p>对方是发消息的人；角色是正在定制的人格。</p>
+          <button type="button" class="quiet" id="quit-quiz">退出，重新设定</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="review-screen" class="panel narrow" aria-labelledby="review-title" hidden>
+      <p id="review-count" class="eyebrow"></p>
+      <h1 id="review-title" tabindex="-1">核心题做完了</h1>
+      <p id="review-description"></p>
+      <p id="review-notice" class="notice" role="status" hidden></p>
+      <div class="actions">
+        <button type="button" class="primary" id="make-profile">生成人格卡</button>
+        <button type="button" class="secondary" id="extra-quiz">再做 2 道追问</button>
+        <button type="button" class="quiet" id="review-back">回去修改</button>
+      </div>
+    </section>
+
+    <section id="result-screen" aria-labelledby="result-title" hidden>
+      <div class="hero">
+        <h1 id="result-title" tabindex="-1">你的专属人格卡</h1>
+        <p id="result-meta"></p>
+        <p class="notice" role="status" id="result-notice" hidden></p>
+      </div>
+      <div class="columns">
+        <div class="stack">
+        <section class="panel" aria-labelledby="relation-title">
+          <div class="section-heading">
+            <h2 id="relation-title">亲密关系</h2>
+            <strong class="pill" id="relation-phase"></strong>
+          </div>
+          <p class="small">这是试聊中的状态，不是对现实关系的评分。状态影响当下语气，不改变身份和底线。</p>
+          <p class="small" id="trial-tone">当下语气：平常</p>
+          <div id="relation-metrics" class="relation-metrics"></div>
+          <label class="switch-label"><input id="observe-relation" type="checkbox" checked> 根据试聊中的明确事件更新</label>
+          <p id="relation-status" role="status" class="notice" hidden></p>
+          <details class="example">
+            <summary>最近的变化和边界</summary>
+            <ul id="relation-log"></ul>
+            <div id="relation-boundaries" class="small"></div>
+          </details>
+          <details class="example">
+            <summary>手动测试状态变化（不联网）</summary>
+            <label for="relation-event">模拟一次互动</label>
+            <div class="manual-event">
+              <select id="relation-event"></select>
+              <button type="button" class="secondary" id="simulate-relation">记录</button>
+            </div>
+          </details>
+        </section>
+        <div class="panel">
+          <h2>初始人格：确认它怎么说话</h2>
+          <p class="small">回复长短随语境变化，尽量不用句号。选中的颜文字只作轻松场合的参考。</p>
+          <label for="card-description">身份与关系</label>
+          <textarea id="card-description" rows="2" maxlength="300"></textarea>
+          <label for="card-rules">表达习惯 <span class="muted inline-hint">一行一条</span></label>
+          <textarea id="card-rules" rows="8" maxlength="3600"></textarea>
+          <label for="card-boundaries">边界 <span class="muted inline-hint">一行一条</span></label>
+          <textarea id="card-boundaries" rows="3" maxlength="1600"></textarea>
+          <div class="divider"></div>
+          <h3>你认可的回复示例</h3>
+          <div id="examples"></div>
+          <div class="actions">
+            <button type="button" class="primary" id="apply-profile">应用到微信 AI</button>
+            <button type="button" class="secondary" id="copy-profile">复制人格设定</button>
+            <button type="button" class="secondary" id="export-profile">下载人格卡</button>
+          </div>
+          <p role="status" class="notice" id="export-notice" hidden></p>
+        </div></div>
+        <aside class="panel side">
+          <h2>继续试聊</h2>
+          <p>可以聊好几轮。喜欢的回复或你改过的句子可以留下，之后会参考，但不会自动覆盖初始人格。</p>
+          <div id="chat-log" class="chat-log" hidden aria-label="本轮试聊"></div>
+          <form id="preview-form">
+            <label for="preview-in">当你说</label>
+            <textarea id="preview-in" rows="3" maxlength="300" required placeholder="比如：想见的人突然说来不了了"></textarea>
+            <button class="secondary" id="try-reply" type="submit">发送试聊</button>
+          </form>
+          <div class="preview-output" id="preview-out" role="status" hidden></div>
+          <div class="reply-feedback" id="reply-feedback" hidden>
+            <button type="button" class="quiet" id="keep-reply">这句像，记下来</button>
+            <button type="button" class="quiet" id="correct-reply" aria-expanded="false" aria-controls="correct-form">不太像，我来改</button>
+          </div>
+          <form id="correct-form" hidden>
+            <label for="correct-text">你更希望怎么回？</label>
+            <textarea id="correct-text" rows="2" maxlength="400" required></textarea>
+            <label for="correct-note">原因 <span class="muted inline-hint">选填</span></label>
+            <input id="correct-note" maxlength="180" placeholder="比如：不是字少，是别追问">
+            <div class="actions"><button class="secondary" type="submit">保存并在以后参考</button></div>
+          </form>
+          <p id="learning-status" role="status" class="notice" hidden></p>
+          <details class="example">
+            <summary id="learned-count">后续校准示例</summary>
+            <div id="learned-items"></div>
+            <button type="button" class="quiet" id="remove-learned" hidden>移除最近一条校准</button>
+          </details>
+          <div class="divider"></div>
+          <button type="button" class="quiet" id="return-quiz">回去修改答案</button>
+          <button type="button" class="quiet" id="restart">再创建一个</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer>这页只用于创建和试聊，不会向微信发消息 · 接口配置保留在 App 内</footer>
+
+</body>
+</html>

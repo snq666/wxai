@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Android 11 起，不声明就看不见别的应用：不加这段，getLaunchIntentForPackage 会返回 null，
+         于是「打开微信」会误报「这台手机上没装微信」 -->
+    <queries>
+        <package android:name="com.tencent.mm" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_app"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WxGate"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".OnboardingActivity"
+            android:screenOrientation="portrait"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".PersonaWizardActivity"
+            android:screenOrientation="portrait"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Shizuku：借它的 shell 身份跨用户截屏 / 点按 / 写剪贴板 -->
+        <service
+            android:name=".RunnerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="keep the assistant listening while the screen is on" />
+        </service>
+
+        <!-- 剪贴板助手：供 shell（Shizuku/adb）在指定用户里写入剪贴板 -->
+        <activity
+            android:name=".ClipActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <service
+            android:name=".WxAccessibilityService"
+            android:exported="true"
+            android:label="@string/a11y_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+    <!-- 打字用输入法：由它 commitText 逐字敲进微信输入框（对面能看到「对方正在输入…」） -->
+        <service
+            android:name=".TypeIme"
+            android:exported="true"
+            android:label="@string/ime_label"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/ime_method" />
+        </service>
+
+    <service
+            android:name=".PairScanService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+    <activity
+            android:name=".PairScanActivity"
+            android:exported="false" />
+
+    <receiver
+            android:name=".ActionReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.wxgate.app.action.TOGGLE" />
+                <action android:name="com.wxgate.app.action.DUMP" />
+                <action android:name="com.wxgate.app.action.RESET" />
+                <action android:name="com.wxgate.app.action.CLICK" />
+                <action android:name="com.wxgate.app.action.FORCE" />
+                <action android:name="com.wxgate.app.action.DEBUG" />
+                <action android:name="com.wxgate.app.action.ASK" />
+                <action android:name="com.wxgate.app.action.PAIR" />
+                <action android:name="com.wxgate.app.action.CONNECT" />
+                <action android:name="com.wxgate.app.action.SH" />
+            <action android:name="com.wxgate.app.action.SCAN" />
+                <action android:name="com.wxgate.app.action.CODE" />
+                <action android:name="com.wxgate.app.action.PROMPT" />
+                <action android:name="com.wxgate.app.action.A11YDUMP" />
+                <action android:name="com.wxgate.app.action.EVOLVE" />
+                <action android:name="com.wxgate.app.action.OPEN" />
+            <action android:name="com.wxgate.app.action.SETPREF" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

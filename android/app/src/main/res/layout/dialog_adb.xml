@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="22dp"
+    android:paddingEnd="22dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="4dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="打开手机的「开发者选项 → 无线调试」，点「使用配对码配对设备」，把这个 6 位码填进来。"
+        android:textSize="13sp"
+        android:textColor="@color/text_muted"
+        android:lineSpacingExtra="3dp" />
+
+    <EditText
+        android:id="@+id/et_pair_code"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_input"
+        android:hint="6 位配对码"
+        android:inputType="number"
+        android:maxLength="6"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="14dp"
+        android:textSize="20sp"
+        android:letterSpacing="0.25"
+        android:importantForAutofill="no" />
+
+    <TextView
+        android:id="@+id/tv_adb_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="还没连接"
+        android:textSize="12sp"
+        android:textColor="@color/text_muted" />
+
+</LinearLayout>

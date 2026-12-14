@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 浅色：纸白底、墨色字、淡蓝动作色，取自「神人快跑」的界面语言 -->
+    <color name="bg">#FFFFFF</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_soft">#F6F6F6</color>
+    <color name="surface_elev">#F6F6F6</color>
+    <color name="outline">#E6E6E6</color>
+
+    <color name="text">#111111</color>
+    <color name="text_muted">#555555</color>
+    <color name="faint">#757575</color>
+
+    <color name="primary">#4D5258</color>
+    <color name="primary_dim">#F0F0F0</color>
+    <color name="on_primary">#3D4B5B</color>
+
+    <color name="action_fill">#EDF5FF</color>
+    <color name="action_ink">#3D4B5B</color>
+    <color name="selected">#F0F0F0</color>
+
+    <color name="warn">#A43B3B</color>
+    <color name="warn_dim">#FDF2F1</color>
+    <color name="danger">#A43B3B</color>
+    <color name="transparent">#00000000</color>
+    <color name="chip_on">#FFFFFF</color>
+</resources>

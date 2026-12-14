@@ -1,0 +1,2 @@
+﻿# wx-voice-warm.py 只用标准库；模型由本机 VoiceStudio 自带 venv 提供。
+# 如需自行装推理依赖，请参考 VoiceStudio 的 runtime 目录。

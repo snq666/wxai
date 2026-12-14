@@ -1,0 +1,26 @@
+# 构建产物
+build/
+.gradle/
+.idea/
+*.iml
+local.properties
+
+# 二进制
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Python
+__pycache__/
+*.pyc
+voice/wx-voice-cache/
+voice/wx-voice-warm.log
+
+# 语音素材（自行放入，不入库）
+voice/refs/*.wav
+voice/refs/*.mp3
+
+# 系统
+.DS_Store
+Thumbs.db

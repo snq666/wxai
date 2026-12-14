@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">微信 AI</string>
+    <string name="a11y_label">微信 AI 自动回复</string>
+    <string name="a11y_desc">读取微信聊天窗口里的消息，替你生成并发送回复。只在微信界面内读取，不做其他操作。</string>
+    <string name="ime_label">微信 AI 打字</string>
+</resources>
