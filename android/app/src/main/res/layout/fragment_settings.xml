@@ -351,7 +351,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="微信 AI · 7.35"
+                    android:text="微信 AI · 7.36"
                     android:textColor="@color/text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
